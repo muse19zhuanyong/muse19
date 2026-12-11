@@ -9,7 +9,7 @@ const LINKS = [
 const INTERNAL_SHA256 = "94f00f979f2aa89b84195cbde3b3132ac76cd21874fac8615d5749d52a709eb1";
 const SQL_URL = "https://api.supabase.com/v1/projects/apbbzfdzufkfgvlchzgo/database/query";
 const CSS = `body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff4e8;background-image:radial-gradient(#ffd9b3 1.5px,transparent 1.5px);background-size:22px 22px;color:#5b3a1e}
-.wrap{max-width:980px;margin:0 auto;padding:32px 16px 60px}h1{font-size:34px;margin:0 0 6px}.sub{color:#b07a45;margin:0 0 18px}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 16px 60px}h1{font-size:34px;margin:0 0 6px}.sub{color:#b07a45;margin:0 0 18px}
 .tabs{display:flex;gap:10px;margin:0 0 20px}.tabs a{font-size:19px;padding:12px 24px;border-radius:999px;background:#fff;color:#b07a45;text-decoration:none;font-weight:600;box-shadow:0 3px 10px rgba(230,140,60,.15)}
 .tabs a.on{background:#5aa9e6;color:#fff}
 input,textarea,select{box-sizing:border-box;padding:11px 14px;border:2px solid #ffc79a;border-radius:14px;font-size:19px;outline:none;background:#fff;color:#5b3a1e}
@@ -25,13 +25,13 @@ button.blue{background:#5aa9e6}button.ghost{background:#fff;color:#b07a45;border
 .calhead .ym{font-size:30px;font-weight:700}
 table.cal{width:100%;border-collapse:separate;border-spacing:4px}
 table.cal th{color:#2f7fc4;font-size:19px;padding:6px}
-table.cal td{background:#fff;border-radius:14px;vertical-align:top;height:104px;width:14.28%;padding:8px;cursor:pointer;box-shadow:0 2px 8px rgba(230,140,60,.12)}
+table.cal td{background:#fff;border-radius:14px;vertical-align:top;height:148px;width:14.28%;padding:10px;cursor:pointer;box-shadow:0 2px 8px rgba(230,140,60,.12)}
 table.cal td.dim{opacity:.35}table.cal td.today{outline:3px solid #5aa9e6}table.cal td.sel{outline:3px solid #ff9d5c}
-.dnum{font-weight:800;font-size:24px;line-height:1.2}.dow0{color:#d93a2b}.dow1{color:#b45f06}.dow2{color:#1f6fd6}.dow3{color:#7b3fd4}.dow4{color:#0e7c86}.dow5{color:#c2187a}.dow6{color:#1e9e3a}.ev{font-size:16px;line-height:1.35;background:#e3f0fc;color:#2f7fc4;border-radius:8px;padding:1px 5px;margin-top:3px;overflow:hidden}
+.dnum{font-weight:800;font-size:24px;line-height:1.2}.dow0{color:#d93a2b}.dow1{color:#b45f06}.dow2{color:#1f6fd6}.dow3{color:#7b3fd4}.dow4{color:#0e7c86}.dow5{color:#c2187a}.dow6{color:#1e9e3a}.ev{font-size:17px;line-height:1.35;background:#e3f0fc;color:#2f7fc4;border-radius:8px;padding:1px 5px;margin-top:3px;overflow:hidden}
 .panel{background:#fff;border-radius:20px;padding:22px;font-size:20px;margin-top:18px;box-shadow:0 4px 14px rgba(230,140,60,.15)}
 .evrow{display:flex;gap:10px;align-items:center;padding:12px 0;font-size:20px;border-bottom:1px dashed #ffd9b3}
 .evrow .t{color:#2f7fc4;font-weight:700;min-width:72px}.evrow .x{flex:1}
-.form{display:grid;gap:10px;margin-top:12px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.form{display:grid;gap:8px;margin-top:10px;max-width:640px}.form input,.form textarea{font-size:16px;padding:8px 12px}.form button{font-size:16px;padding:9px 18px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #msg{color:#d2691e;min-height:20px}`;
 function page(title, tab, body) {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${CSS}</style></head><body><div class="wrap">
