@@ -1,0 +1,23 @@
+name: Deploy Supabase Edge Functions (1wa)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/1wa-hello/**"
+      - ".github/workflows/deploy-1wa.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN_1WA }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF_1WA }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy 1wa-hello
+        run: supabase functions deploy 1wa-hello --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
