@@ -104,7 +104,8 @@ const r=editId?await api('/api/events/'+editId,{method:'PUT',body:JSON.stringify
 if(!r.ok){document.getElementById('msg2').textContent='保存失败（'+r.status+'）';return}
 sel=body.event_date;resetForm();document.getElementById('msg2').textContent='已保存 ✓';load()}
 async function fetchRange(from,to){const r=await api('/api/events?from='+from+'&to='+to);return (await r.json()).events||[]}
-function speak(text){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=0.95;speechSynthesis.speak(u)}
+function speakFallback(text){const m=document.getElementById('msg2');if(m)m.textContent='Fish 失败，已用默认声音兜底';speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=0.95;speechSynthesis.speak(u)}
+async function speak(text){try{const r=await api('/api/tts',{method:'POST',body:JSON.stringify({text})});if(!r.ok)throw new Error(r.status);const blob=await r.blob();if(!blob.size)throw new Error('empty');const a=new Audio(URL.createObjectURL(blob));a.onerror=()=>speakFallback(text);await a.play()}catch(e){speakFallback(text)}}
 async function speakDay(){const evs=await fetchRange(sel,sel);const d=new Date(sel+'T00:00:00');
 speak(sel+'，星期'+'日一二三四五六'[d.getDay()]+'。'+(evs.length?evs.map(e=>(e.event_time?e.event_time+'，':'')+e.title).join('。'):'这一天没有安排。'))}
 async function speakNext3(){const t=new Date();const to=new Date(t);to.setDate(to.getDate()+2);
@@ -165,6 +166,21 @@ async function handleApi(req, env, url) {
     return json({ due });
   }
   if (!authed(req, env)) return json({ error: "unauthorized" }, 401);
+  if (p === "/api/tts" && req.method === "POST") {
+    const b = await req.json().catch(() => null);
+    const text = b && typeof b.text === "string" ? b.text.trim().slice(0, 1000) : "";
+    if (!text) return json({ error: "bad text" }, 400);
+    const voices = ["d99547e2dad64ce0aa085319a3c9cc56","32153ca8aff04850bf01a6fcd861c48c","89dc259dcfc14afaa52b84d4d599aa95","772fd3c0df3c4b83bd0a6765b9659bff"];
+    const now = new Date(Date.now() + 8 * 3600e3);
+    const doy = Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - Date.UTC(now.getUTCFullYear(), 0, 0)) / 86400e3);
+    const reference_id = voices[doy % 4];
+    let r;
+    try {
+      r = await fetch("https://api.fish.audio/v1/tts", { method: "POST", headers: { authorization: "Bearer " + env.WA1_FISH_API_KEY, model: "s2.1-pro-free", "content-type": "application/json" }, body: JSON.stringify({ text, reference_id, format: "mp3", prosody: { speed: 1.0 } }) });
+    } catch (e) { return json({ error: "fish unreachable" }, 502); }
+    if (!r.ok) return json({ error: "fish " + r.status }, 502);
+    return new Response(r.body, { headers: { "content-type": "audio/mpeg" } });
+  }
   if (p === "/api/events" && req.method === "GET") {
     const from = url.searchParams.get("from"), to = url.searchParams.get("to");
     if (!isDate(from) || !isDate(to)) return json({ error: "bad range" }, 400);
