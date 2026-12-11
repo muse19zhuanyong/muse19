@@ -1,0 +1,18 @@
+name: deploy-wa1-pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/wa1-links-site/**"
+      - ".github/workflows/deploy-wa1-pages.yml"
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.WA1_CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.WA1_CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy cloudflare/wa1-links-site/public --project-name=wa1-links --branch=main
