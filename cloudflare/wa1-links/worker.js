@@ -26,7 +26,7 @@ button.blue{background:#5aa9e6}button.ghost{background:#fff;color:#b07a45;border
 table.cal{width:100%;border-collapse:separate;border-spacing:4px}
 table.cal th{color:#2f7fc4;font-size:19px;padding:6px}
 table.cal td{background:#fff;border-radius:14px;vertical-align:top;height:148px;width:14.28%;padding:10px;cursor:pointer;box-shadow:0 2px 8px rgba(230,140,60,.12)}
-table.cal td.dim{opacity:.35}table.cal td.today{}table.cal td.sel{outline:5px solid #ff7a1a;background:#ffe3c2;box-shadow:inset 0 0 0 3px #fff,0 0 0 3px #ffb37a}button.playing{background:#ff7a1a!important;color:#fff!important;transform:scale(1.06)}button:active{transform:scale(.96)}
+table.cal td.dim{opacity:.35}table.cal td.today{}table.cal td.sel{outline:5px solid #f5c400;background:#fff3b0;box-shadow:inset 0 0 0 3px #fff,0 0 0 3px #ffe066}button.playing{background:#ffd400!important;color:#5b3a1e!important;transform:scale(1.06)}button:active{transform:scale(.96)}
 .dnum{font-weight:800;font-size:24px;line-height:1.2}.dow0{color:#d93a2b}.dow1{color:#b45f06}.dow2{color:#1f6fd6}.dow3{color:#7b3fd4}.dow4{color:#0e7c86}.dow5{color:#c2187a}.dow6{color:#1e9e3a}.ev{font-size:17px;line-height:1.35;background:#e3f0fc;color:#2f7fc4;border-radius:8px;padding:1px 5px;margin-top:3px;overflow:hidden}
 .panel{background:#fff;border-radius:20px;padding:22px;font-size:20px;margin-top:18px;box-shadow:0 4px 14px rgba(230,140,60,.15)}
 .evrow{display:flex;gap:10px;align-items:center;padding:12px 0;font-size:20px;border-bottom:1px dashed #ffd9b3}
@@ -105,7 +105,17 @@ if(!r.ok){document.getElementById('msg2').textContent='保存失败（'+r.status
 sel=body.event_date;resetForm();document.getElementById('msg2').textContent='已保存 ✓';load()}
 async function fetchRange(from,to){const r=await api('/api/events?from='+from+'&to='+to);return (await r.json()).events||[]}
 function speakFallback(text){const m=document.getElementById('msg2');if(m)m.textContent='Fish 失败，已用默认声音兜底';speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=0.95;speechSynthesis.speak(u)}
-async function speak(text,btn){if(btn){btn.classList.add('playing');btn.dataset.old=btn.textContent;btn.textContent='🔊 播报中…'}const done=()=>{if(btn){btn.classList.remove('playing');btn.textContent=btn.dataset.old}};try{const r=await api('/api/tts',{method:'POST',body:JSON.stringify({text})});if(!r.ok)throw new Error(r.status);const blob=await r.blob();if(!blob.size)throw new Error('empty');const a=new Audio(URL.createObjectURL(blob));a.onerror=()=>{done();speakFallback(text)};a.onended=done;await a.play()}catch(e){done();speakFallback(text)}}
+let curAudio=null,speaking=false;
+async function speak(text,btn){if(speaking)return;speaking=true;
+if(curAudio){curAudio.pause();curAudio=null}speechSynthesis.cancel();
+if(btn){btn.classList.add('playing');btn.dataset.old=btn.textContent;btn.textContent='🔊 播报中…'}
+const done=()=>{speaking=false;curAudio=null;if(btn){btn.classList.remove('playing');btn.textContent=btn.dataset.old}};
+let started=false;
+try{const r=await api('/api/tts',{method:'POST',body:JSON.stringify({text})});if(!r.ok)throw new Error(r.status);
+const blob=await r.blob();if(!blob.size)throw new Error('empty');
+const a=new Audio(URL.createObjectURL(blob));curAudio=a;
+a.onended=done;a.onerror=()=>{if(!started){done();speakFallback(text)}else done()};
+await a.play();started=true}catch(e){if(!started){done();speakFallback(text)}else done()}}
 async function speakDay(){if(!sel){speak('还没有选中日期，先点一个格子。',document.getElementById('btnSpeakDay'));return}const evs=await fetchRange(sel,sel);const d=new Date(sel+'T00:00:00');
 speak(sel+'，星期'+'日一二三四五六'[d.getDay()]+'。'+(evs.length?evs.map(e=>(e.event_time?e.event_time+'，':'')+e.title).join('。'):'这一天没有安排。'),document.getElementById('btnSpeakDay'))}
 async function speakNext3(){const t=new Date();const to=new Date(t);to.setDate(to.getDate()+2);
