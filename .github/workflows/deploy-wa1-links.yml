@@ -16,3 +16,9 @@ jobs:
           apiToken: ${{ secrets.WA1_CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.WA1_CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: cloudflare/wa1-links
+          secrets: |
+            WA1_CALENDAR_PASSWORD
+            WA1_SUPABASE_ACCESS_TOKEN
+        env:
+          WA1_CALENDAR_PASSWORD: ${{ secrets.WA1_CALENDAR_PASSWORD }}
+          WA1_SUPABASE_ACCESS_TOKEN: ${{ secrets.WA1_SUPABASE_ACCESS_TOKEN }}
