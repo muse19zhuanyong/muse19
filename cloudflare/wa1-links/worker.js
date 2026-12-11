@@ -79,14 +79,14 @@ const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());let html='';
 for(let w=0;w<6;w++){html+='<tr>';for(let d=0;d<7;d++){const dt=new Date(start);dt.setDate(start.getDate()+w*7+d);const ds=fmt(dt);
 const evs=events.filter(e=>e.event_date===ds);
 html+='<td class="'+(dt.getMonth()!==m?'dim ':'')+(ds===fmt(new Date())?'today ':'')+(ds===sel?'sel':'')+'" onclick="selectDay(\\''+ds+'\\')"><div class="dnum dow'+dt.getDay()+'">'+dt.getDate()+(ds===fmt(new Date())?' <span title="今天">🐶</span>':'')+'</div>'
-+evs.slice(0,3).map((e,i)=>'<div class="ev" style="color:'+EVC[i%EVC.length]+'">'+(e.event_time?e.event_time+' ':'')+esc(e.title)+'</div>').join('')
++evs.slice(0,3).map((e,i)=>'<div class="ev" style="color:'+EVC[i%EVC.length]+'">'+(e.event_time?e.event_time+' ':'')+(e.done?'✓ ':'')+esc(e.title)+'</div>').join('')
 +(evs.length>3?'<div class="ev">+'+(evs.length-3)+' 更多</div>':'')+'</td>'}html+='</tr>'}
 document.getElementById('tbody').innerHTML=html;renderDay()}
 const EVC=['#c0392b','#2f7fc4','#7d3c98','#d35400','#148f77','#b03a5b','#6d4c00','#1a5276'];function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function renderDay(){if(!sel){document.getElementById('dayTitle').textContent='未选中日期（点一个格子选中，再点一次取消）';document.getElementById('dayEvents').innerHTML='';return}const d=new Date(sel+'T00:00:00');const wk='日一二三四五六'[d.getDay()];
 document.getElementById('dayTitle').textContent=sel+' 星期'+wk+' 的安排';
 const evs=events.filter(e=>e.event_date===sel).sort((a,b)=>(a.event_time||'').localeCompare(b.event_time||''));
-document.getElementById('dayEvents').innerHTML=evs.length?evs.map((e,i)=>'<div class="evrow"><span class="t" style="color:'+EVC[i%EVC.length]+'">'+(e.event_time||'全天')+'</span><span class="x">'+esc(e.title)+(e.note?'<br><small>'+esc(e.note)+'</small>':'')+(e.created_by?'<br><small>记录：'+esc(e.created_by)+'</small>':'')+'</span><button class="ghost" onclick="editEvent('+e.id+')">改</button><button class="ghost" onclick="delEvent('+e.id+')">删</button></div>').join(''):'<p>这一天没有安排。</p>';
+document.getElementById('dayEvents').innerHTML=evs.length?evs.map((e,i)=>'<div class="evrow" style="'+(e.done?'opacity:.55':'')+'"><span class="t" style="color:'+EVC[i%EVC.length]+'">'+(e.event_time||'全天')+'</span><span class="x">'+esc(e.title)+(e.note?'<br><small>'+esc(e.note)+'</small>':'')+(e.created_by?'<br><small>记录：'+esc(e.created_by)+'</small>':'')+'</span><button class="ghost" onclick="editEvent('+e.id+')">改</button><button class="ghost" onclick="delEvent('+e.id+')">删</button></div>').join(''):'<p>这一天没有安排。</p>';
 document.getElementById('fDate').value=sel}
 function selectDay(ds){if(sel===ds){sel=null;render();return}sel=ds;const d=new Date(ds+'T00:00:00');if(d.getMonth()!==cur.getMonth()||d.getFullYear()!==cur.getFullYear()){cur=new Date(d.getFullYear(),d.getMonth(),1);load()}else render()}
 function moveMonth(n){cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);load()}
@@ -96,6 +96,7 @@ function resetForm(){editId=null;document.getElementById('formTitle').textConten
 function editEvent(id){const e=events.find(x=>x.id===id);if(!e)return;editId=id;document.getElementById('formTitle').textContent='修改事件';
 document.getElementById('fDate').value=e.event_date;document.getElementById('fTime').value=e.event_time||'';
 document.getElementById('fTitle').value=e.title;document.getElementById('fNote').value=e.note||'';document.getElementById('fBy').value=e.created_by||''}
+async function toggleDone(id,done){await api('/api/events/'+id,{method:'PATCH',body:JSON.stringify({done})});load()}
 async function delEvent(id){if(!confirm('确定删除这个事件吗？'))return;await api('/api/events/'+id,{method:'DELETE'});load()}
 async function saveEvent(){const body={event_date:document.getElementById('fDate').value,event_time:document.getElementById('fTime').value||null,
 title:document.getElementById('fTitle').value.trim(),note:document.getElementById('fNote').value.trim()||null,created_by:document.getElementById('fBy').value.trim()||null};
@@ -194,7 +195,7 @@ async function handleApi(req, env, url) {
   if (p === "/api/events" && req.method === "GET") {
     const from = url.searchParams.get("from"), to = url.searchParams.get("to");
     if (!isDate(from) || !isDate(to)) return json({ error: "bad range" }, 400);
-    const events = await sql(env, `select id, event_date::text as event_date, event_time, title, note, created_by from public."1wa_calendar_event" where event_date between '${from}' and '${to}' order by event_date, event_time nulls first, id`);
+    const events = await sql(env, `select id, event_date::text as event_date, event_time, title, note, created_by, done from public."1wa_calendar_event" where event_date between '${from}' and '${to}' order by event_date, event_time nulls first, id`);
     return json({ events });
   }
   if (p === "/api/events" && req.method === "POST") {
@@ -209,6 +210,12 @@ async function handleApi(req, env, url) {
     if (!validBody(b)) return json({ error: "bad body" }, 400);
     await sql(env, `update public."1wa_calendar_event" set event_date='${b.event_date}',event_time=${lit(b.event_time)},title=${lit(b.title.trim())},note=${lit(b.note)},created_by=${lit(b.created_by)},reminded_3h=false,reminded_1h=false,reminded_30m=false where id=${Number(m[1])}`);
     return json({ ok: true });
+  }
+  if (m && req.method === "PATCH") {
+    const b = await req.json().catch(() => null);
+    if (!b || typeof b.done !== "boolean") return json({ error: "bad body" }, 400);
+    await sql(env, `update public."1wa_calendar_event" set done=${b.done} where id=${Number(m[1])}`);
+    return json({ ok: true, done: b.done });
   }
   if (m && req.method === "DELETE") {
     await sql(env, `delete from public."1wa_calendar_event" where id=${Number(m[1])}`);
