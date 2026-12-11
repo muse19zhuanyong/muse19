@@ -52,7 +52,7 @@ function calendarPage() {
 <div id="app" style="display:none">
 <div class="calhead"><button class="ghost" onclick="moveMonth(-1)">‹ 上月</button><span class="ym" id="ym"></span><button class="ghost" onclick="moveMonth(1)">下月 ›</button>
 <input type="date" id="picker" onchange="pickDate(this.value)"><button class="blue" onclick="goToday()">今天</button>
-<button onclick="speakDay()">🔊 播报这一天</button><button onclick="speakNext3()">🔊 播报未来三天</button></div>
+<button onclick="speakDay()">🔊 播报这一天</button><button onclick="speakNext3()">🔊 播报未来三天</button><button class="ghost" onclick="logout()">退出登录</button></div>
 <table class="cal"><thead><tr><th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th></tr></thead><tbody id="tbody"></tbody></table>
 <div class="panel"><h2 id="dayTitle"></h2><div id="dayEvents"></div>
 <h3 id="formTitle">添加事件</h3><div class="form">
@@ -61,16 +61,17 @@ function calendarPage() {
 <div class="row"><button onclick="saveEvent()">保存</button><button class="ghost" onclick="resetForm()">清空</button><span id="msg2"></span></div>
 </div></div></div>
 <script>
-let PW=sessionStorage.getItem('wa1cal_pw')||'',events=[],cur=new Date(),sel=fmt(new Date()),editId=null;
+let PW=localStorage.getItem('wa1cal_pw')||'',events=[],cur=new Date(),sel=fmt(new Date()),editId=null;
 function fmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function api(path,opt){opt=opt||{};opt.headers=Object.assign({'x-wa1-password':PW,'content-type':'application/json'},opt.headers||{});return fetch(path,opt)}
 async function unlock(){PW=document.getElementById('pw').value;const r=await api('/api/events?from='+sel+'&to='+sel);
 if(r.status===401){document.getElementById('msg').textContent='密码不对，再试一次';return}
-sessionStorage.setItem('wa1cal_pw',PW);show()}
+localStorage.setItem('wa1cal_pw',PW);show()}
+function logout(){localStorage.removeItem('wa1cal_pw');location.reload()}
 function show(){document.getElementById('lock').style.display='none';document.getElementById('app').style.display='';load()}
 async function load(){const y=cur.getFullYear(),m=cur.getMonth();
 const from=fmt(new Date(y,m-1,20)),to=fmt(new Date(y,m+1,10));
-const r=await api('/api/events?from='+from+'&to='+to);if(r.status===401){sessionStorage.removeItem('wa1cal_pw');location.reload();return}
+const r=await api('/api/events?from='+from+'&to='+to);if(r.status===401){localStorage.removeItem('wa1cal_pw');location.reload();return}
 events=(await r.json()).events||[];render()}
 function render(){const y=cur.getFullYear(),m=cur.getMonth();
 document.getElementById('ym').textContent=y+'年'+(m+1)+'月';
