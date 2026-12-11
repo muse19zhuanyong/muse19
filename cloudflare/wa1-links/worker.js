@@ -27,7 +27,7 @@ table.cal{width:100%;border-collapse:separate;border-spacing:4px}
 table.cal th{color:#2f7fc4;font-size:13px;padding:4px}
 table.cal td{background:#fff;border-radius:14px;vertical-align:top;height:74px;width:14.28%;padding:6px;cursor:pointer;box-shadow:0 2px 8px rgba(230,140,60,.12)}
 table.cal td.dim{opacity:.35}table.cal td.today{outline:3px solid #5aa9e6}table.cal td.sel{outline:3px solid #ff9d5c}
-.dnum{font-weight:700;font-size:14px}.ev{font-size:11px;background:#e3f0fc;color:#2f7fc4;border-radius:8px;padding:1px 5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dnum{font-weight:800;font-size:15px}.dow0{color:#d93a2b}.dow1{color:#b45f06}.dow2{color:#1f6fd6}.dow3{color:#7b3fd4}.dow4{color:#0e7c86}.dow5{color:#c2187a}.dow6{color:#1e9e3a}.ev{font-size:11px;background:#e3f0fc;color:#2f7fc4;border-radius:8px;padding:1px 5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .panel{background:#fff;border-radius:20px;padding:18px;margin-top:18px;box-shadow:0 4px 14px rgba(230,140,60,.15)}
 .evrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #ffd9b3}
 .evrow .t{color:#2f7fc4;font-weight:700;min-width:52px}.evrow .x{flex:1}
@@ -78,7 +78,7 @@ document.getElementById('ym').textContent=y+'年'+(m+1)+'月';
 const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());let html='';
 for(let w=0;w<6;w++){html+='<tr>';for(let d=0;d<7;d++){const dt=new Date(start);dt.setDate(start.getDate()+w*7+d);const ds=fmt(dt);
 const evs=events.filter(e=>e.event_date===ds);
-html+='<td class="'+(dt.getMonth()!==m?'dim ':'')+(ds===fmt(new Date())?'today ':'')+(ds===sel?'sel':'')+'" onclick="selectDay(\\''+ds+'\\')"><div class="dnum">'+dt.getDate()+'</div>'
+html+='<td class="'+(dt.getMonth()!==m?'dim ':'')+(ds===fmt(new Date())?'today ':'')+(ds===sel?'sel':'')+'" onclick="selectDay(\\''+ds+'\\')"><div class="dnum dow'+dt.getDay()+'">'+dt.getDate()+'</div>'
 +evs.slice(0,3).map(e=>'<div class="ev">'+(e.event_time?e.event_time+' ':'')+esc(e.title)+'</div>').join('')
 +(evs.length>3?'<div class="ev">+'+(evs.length-3)+' 更多</div>':'')+'</td>'}html+='</tr>'}
 document.getElementById('tbody').innerHTML=html;renderDay()}
