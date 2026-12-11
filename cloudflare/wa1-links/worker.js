@@ -79,14 +79,14 @@ const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());let html='';
 for(let w=0;w<6;w++){html+='<tr>';for(let d=0;d<7;d++){const dt=new Date(start);dt.setDate(start.getDate()+w*7+d);const ds=fmt(dt);
 const evs=events.filter(e=>e.event_date===ds);
 html+='<td class="'+(dt.getMonth()!==m?'dim ':'')+(ds===fmt(new Date())?'today ':'')+(ds===sel?'sel':'')+'" onclick="selectDay(\\''+ds+'\\')"><div class="dnum dow'+dt.getDay()+'">'+dt.getDate()+(ds===fmt(new Date())?' <span title="今天">🐶</span>':'')+'</div>'
-+evs.slice(0,3).map(e=>'<div class="ev">'+(e.event_time?e.event_time+' ':'')+esc(e.title)+'</div>').join('')
++evs.slice(0,3).map((e,i)=>'<div class="ev" style="color:'+EVC[i%EVC.length]+'">'+(e.event_time?e.event_time+' ':'')+esc(e.title)+'</div>').join('')
 +(evs.length>3?'<div class="ev">+'+(evs.length-3)+' 更多</div>':'')+'</td>'}html+='</tr>'}
 document.getElementById('tbody').innerHTML=html;renderDay()}
-function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const EVC=['#c0392b','#2f7fc4','#7d3c98','#d35400','#148f77','#b03a5b','#6d4c00','#1a5276'];function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function renderDay(){if(!sel){document.getElementById('dayTitle').textContent='未选中日期（点一个格子选中，再点一次取消）';document.getElementById('dayEvents').innerHTML='';return}const d=new Date(sel+'T00:00:00');const wk='日一二三四五六'[d.getDay()];
 document.getElementById('dayTitle').textContent=sel+' 星期'+wk+' 的安排';
 const evs=events.filter(e=>e.event_date===sel).sort((a,b)=>(a.event_time||'').localeCompare(b.event_time||''));
-document.getElementById('dayEvents').innerHTML=evs.length?evs.map(e=>'<div class="evrow"><span class="t">'+(e.event_time||'全天')+'</span><span class="x">'+esc(e.title)+(e.note?'<br><small>'+esc(e.note)+'</small>':'')+(e.created_by?'<br><small>记录：'+esc(e.created_by)+'</small>':'')+'</span><button class="ghost" onclick="editEvent('+e.id+')">改</button><button class="ghost" onclick="delEvent('+e.id+')">删</button></div>').join(''):'<p>这一天没有安排。</p>';
+document.getElementById('dayEvents').innerHTML=evs.length?evs.map((e,i)=>'<div class="evrow"><span class="t" style="color:'+EVC[i%EVC.length]+'">'+(e.event_time||'全天')+'</span><span class="x">'+esc(e.title)+(e.note?'<br><small>'+esc(e.note)+'</small>':'')+(e.created_by?'<br><small>记录：'+esc(e.created_by)+'</small>':'')+'</span><button class="ghost" onclick="editEvent('+e.id+')">改</button><button class="ghost" onclick="delEvent('+e.id+')">删</button></div>').join(''):'<p>这一天没有安排。</p>';
 document.getElementById('fDate').value=sel}
 function selectDay(ds){if(sel===ds){sel=null;render();return}sel=ds;const d=new Date(ds+'T00:00:00');if(d.getMonth()!==cur.getMonth()||d.getFullYear()!==cur.getFullYear()){cur=new Date(d.getFullYear(),d.getMonth(),1);load()}else render()}
 function moveMonth(n){cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);load()}
