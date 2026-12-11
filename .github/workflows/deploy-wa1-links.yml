@@ -19,6 +19,8 @@ jobs:
           secrets: |
             WA1_CALENDAR_PASSWORD
             WA1_SUPABASE_ACCESS_TOKEN
+            WA1_FISH_API_KEY
         env:
           WA1_CALENDAR_PASSWORD: ${{ secrets.WA1_CALENDAR_PASSWORD }}
           WA1_SUPABASE_ACCESS_TOKEN: ${{ secrets.WA1_SUPABASE_ACCESS_TOKEN }}
+          WA1_FISH_API_KEY: ${{ secrets.WA1_FISH_API_KEY }}
