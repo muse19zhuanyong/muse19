@@ -83,12 +83,12 @@ html+='<td class="'+(dt.getMonth()!==m?'dim ':'')+(ds===fmt(new Date())?'today '
 +(evs.length>3?'<div class="ev">+'+(evs.length-3)+' 更多</div>':'')+'</td>'}html+='</tr>'}
 document.getElementById('tbody').innerHTML=html;renderDay()}
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function renderDay(){const d=new Date(sel+'T00:00:00');const wk='日一二三四五六'[d.getDay()];
+function renderDay(){if(!sel){document.getElementById('dayTitle').textContent='未选中日期（点一个格子选中，再点一次取消）';document.getElementById('dayEvents').innerHTML='';return}const d=new Date(sel+'T00:00:00');const wk='日一二三四五六'[d.getDay()];
 document.getElementById('dayTitle').textContent=sel+' 星期'+wk+' 的安排';
 const evs=events.filter(e=>e.event_date===sel).sort((a,b)=>(a.event_time||'').localeCompare(b.event_time||''));
 document.getElementById('dayEvents').innerHTML=evs.length?evs.map(e=>'<div class="evrow"><span class="t">'+(e.event_time||'全天')+'</span><span class="x">'+esc(e.title)+(e.note?'<br><small>'+esc(e.note)+'</small>':'')+(e.created_by?'<br><small>记录：'+esc(e.created_by)+'</small>':'')+'</span><button class="ghost" onclick="editEvent('+e.id+')">改</button><button class="ghost" onclick="delEvent('+e.id+')">删</button></div>').join(''):'<p>这一天没有安排。</p>';
 document.getElementById('fDate').value=sel}
-function selectDay(ds){sel=ds;const d=new Date(ds+'T00:00:00');if(d.getMonth()!==cur.getMonth()||d.getFullYear()!==cur.getFullYear()){cur=new Date(d.getFullYear(),d.getMonth(),1);load()}else render()}
+function selectDay(ds){if(sel===ds){sel=null;render();return}sel=ds;const d=new Date(ds+'T00:00:00');if(d.getMonth()!==cur.getMonth()||d.getFullYear()!==cur.getFullYear()){cur=new Date(d.getFullYear(),d.getMonth(),1);load()}else render()}
 function moveMonth(n){cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);load()}
 function pickDate(v){if(!v)return;sel=v;const d=new Date(v+'T00:00:00');cur=new Date(d.getFullYear(),d.getMonth(),1);load()}
 function goToday(){sel=fmt(new Date());cur=new Date();load()}
@@ -106,7 +106,7 @@ sel=body.event_date;resetForm();document.getElementById('msg2').textContent='已
 async function fetchRange(from,to){const r=await api('/api/events?from='+from+'&to='+to);return (await r.json()).events||[]}
 function speakFallback(text){const m=document.getElementById('msg2');if(m)m.textContent='Fish 失败，已用默认声音兜底';speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=0.95;speechSynthesis.speak(u)}
 async function speak(text,btn){if(btn){btn.classList.add('playing');btn.dataset.old=btn.textContent;btn.textContent='🔊 播报中…'}const done=()=>{if(btn){btn.classList.remove('playing');btn.textContent=btn.dataset.old}};try{const r=await api('/api/tts',{method:'POST',body:JSON.stringify({text})});if(!r.ok)throw new Error(r.status);const blob=await r.blob();if(!blob.size)throw new Error('empty');const a=new Audio(URL.createObjectURL(blob));a.onerror=()=>{done();speakFallback(text)};a.onended=done;await a.play()}catch(e){done();speakFallback(text)}}
-async function speakDay(){const evs=await fetchRange(sel,sel);const d=new Date(sel+'T00:00:00');
+async function speakDay(){if(!sel){speak('还没有选中日期，先点一个格子。',document.getElementById('btnSpeakDay'));return}const evs=await fetchRange(sel,sel);const d=new Date(sel+'T00:00:00');
 speak(sel+'，星期'+'日一二三四五六'[d.getDay()]+'。'+(evs.length?evs.map(e=>(e.event_time?e.event_time+'，':'')+e.title).join('。'):'这一天没有安排。'),document.getElementById('btnSpeakDay'))}
 async function speakNext3(){const t=new Date();const to=new Date(t);to.setDate(to.getDate()+2);
 const evs=await fetchRange(fmt(t),fmt(to));let parts=[];
