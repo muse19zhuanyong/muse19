@@ -228,8 +228,8 @@ export default {
     const url = new URL(req.url);
     try {
       if (url.pathname.startsWith("/api/")) return await handleApi(req, env, url);
-      if (url.pathname === "/calendar") return new Response(calendarPage(), { headers: { "content-type": "text/html;charset=utf-8" } });
-      return new Response(homePage(), { headers: { "content-type": "text/html;charset=utf-8" } });
+      if (url.pathname === "/calendar") return new Response(calendarPage(), { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store" } });
+      return new Response(homePage(), { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store" } });
     } catch (e) {
       return json({ error: String(e).slice(0, 300) }, 500);
     }
