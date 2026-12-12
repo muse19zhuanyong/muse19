@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "supabase/functions/10wa-hello/**"
+      - "supabase/functions/wa10-hello/**"
       - ".github/workflows/deploy-10wa.yml"
   workflow_dispatch:
 
@@ -19,5 +19,5 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - name: Deploy 10wa-hello
-        run: supabase functions deploy 10wa-hello --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
+      - name: Deploy wa10-hello
+        run: supabase functions deploy wa10-hello --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
