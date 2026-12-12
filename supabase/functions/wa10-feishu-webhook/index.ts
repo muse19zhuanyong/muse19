@@ -12,10 +12,10 @@
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined;
 
 const FEISHU_API = "https://open.feishu.cn";
-const APP_ID = Deno.env.get("WA10_FEISHU_APP_ID") ?? "";
-const APP_SECRET = Deno.env.get("WA10_FEISHU_APP_SECRET") ?? "";
-const ENCRYPT_KEY = Deno.env.get("WA10_FEISHU_ENCRYPT_KEY") ?? "";
-const VERIFICATION_TOKEN = Deno.env.get("WA10_FEISHU_VERIFICATION_TOKEN") ?? "";
+const APP_ID = (Deno.env.get("WA10_FEISHU_APP_ID") ?? "").trim();
+const APP_SECRET = (Deno.env.get("WA10_FEISHU_APP_SECRET") ?? "").trim();
+const ENCRYPT_KEY = (Deno.env.get("WA10_FEISHU_ENCRYPT_KEY") ?? "").trim();
+const VERIFICATION_TOKEN = (Deno.env.get("WA10_FEISHU_VERIFICATION_TOKEN") ?? "").trim();
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
@@ -260,15 +260,18 @@ Deno.serve(async (req: Request) => {
   if (typeof body.encrypt === "string") {
     if (!ENCRYPT_KEY) return json({ ok: false, error: "encrypt key not configured" }, 500);
     if (!(await verifySignature(rawBody, req.headers))) {
+      console.error("[wa10-feishu] encrypted body: bad signature");
       return json({ ok: false, error: "bad signature" }, 401);
     }
     try {
       body = JSON.parse(await decryptBody(body.encrypt));
     } catch {
+      console.error("[wa10-feishu] encrypted body: decrypt failed");
       return json({ ok: false, error: "decrypt failed" }, 400);
     }
   } else if (ENCRYPT_KEY && req.headers.get("x-lark-signature")) {
     if (!(await verifySignature(rawBody, req.headers))) {
+      console.error("[wa10-feishu] plaintext body: bad signature");
       return json({ ok: false, error: "bad signature" }, 401);
     }
   }
@@ -279,14 +282,21 @@ Deno.serve(async (req: Request) => {
       return json({ ok: false, error: "verification token not configured" }, 500);
     }
     if (!timingSafeEqual(String(body.token ?? ""), VERIFICATION_TOKEN)) {
+      console.error(
+        `[wa10-feishu] url_verification token mismatch: got_len=${String(body.token ?? "").length} want_len=${VERIFICATION_TOKEN.length}`,
+      );
       return json({ ok: false, error: "bad verification token" }, 403);
     }
+    console.log("[wa10-feishu] url_verification ok");
     return json({ challenge: body.challenge });
   }
 
   // 事件体 token 校验（header.token 为新版格式，body.token 为旧版）
   const eventToken = String(body.header?.token ?? body.token ?? "");
   if (!VERIFICATION_TOKEN || !timingSafeEqual(eventToken, VERIFICATION_TOKEN)) {
+    console.error(
+      `[wa10-feishu] event token mismatch: got_len=${eventToken.length} want_len=${VERIFICATION_TOKEN.length}`,
+    );
     return json({ ok: false, error: "bad verification token" }, 403);
   }
 
