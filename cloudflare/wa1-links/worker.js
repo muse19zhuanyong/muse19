@@ -8,6 +8,19 @@ const LINKS = [
   { name: "吃喝玩乐活动安排", url: "https://cumen-shanghai.app.workbuddy.host/?sharecode=KG2MK3RRSK", group: "生活" },
   { name: "muse12小伴侣", url: "https://lousisliu647-gmail.github.io/muse12-companion/", group: "工具" },
 ];
+// wa1 常用网站置顶框（主人 2026-12-14 派单；黄金、白银放最后）
+const WA1_COMMON_LINKS = [
+  { name: "muse文档汇总", url: "https://muse19-reports.pages.dev/", group: "常用网站" },
+  { name: "qqmuse 在线朗读工作台", url: "https://qqmuse-reader.pages.dev/", group: "常用网站" },
+  { name: "muse6 的盘前计划", url: "https://muse6-premarket-plan.pages.dev/", group: "常用网站" },
+  { name: "新浪原油期货", url: "https://finance.sina.com.cn/futures/quotes/CL.shtml", group: "常用网站" },
+  { name: "健康小闹钟", url: "https://xiaonaozhong-eok.pages.dev/", group: "常用网站" },
+  { name: "东财策略跟踪", url: "https://jinke.app.workbuddy.host/?sharecode=BS2PY5RXH6", group: "常用网站" },
+  { name: "antigravity远程控制网站", url: "https://antigravity.google.com", group: "常用网站" },
+  { name: "游资板学涨停看板", url: "https://youzi-board.pages.dev/", group: "常用网站" },
+  { name: "新浪黄金期货", url: "https://finance.sina.com.cn/futures/quotes/GC2612.shtml", group: "常用网站" },
+  { name: "新浪白银期货", url: "https://finance.sina.com.cn/futures/quotes/SI.shtml", group: "常用网站" },
+];
 const INTERNAL_SHA256 = "94f00f979f2aa89b84195cbde3b3132ac76cd21874fac8615d5749d52a709eb1";
 const SQL_URL = "https://api.supabase.com/v1/projects/apbbzfdzufkfgvlchzgo/database/query";
 const CSS = `body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff4e8;background-image:radial-gradient(#ffd9b3 1.5px,transparent 1.5px);background-size:22px 22px;color:#5b3a1e}
@@ -16,6 +29,7 @@ const CSS = `body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft Ya
 .tabs a.on{background:#5aa9e6;color:#fff}
 input,textarea,select{box-sizing:border-box;padding:11px 14px;border:2px solid #ffc79a;border-radius:14px;font-size:19px;outline:none;background:#fff;color:#5b3a1e}
 input:focus,textarea:focus{border-color:#5aa9e6}
+.wa1-common{border:3px solid #ff9d5c;background:rgba(255,255,255,.6);border-radius:24px;padding:18px 18px 20px;margin:0 0 20px;box-shadow:0 4px 14px rgba(230,140,60,.15)}.wa1-common h2.wa1-common-title{font-size:26px;margin:0;color:#d2691e}.wa1-common .grid{margin-top:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:18px}
 .card{display:block;background:#fff;border-radius:20px;padding:18px;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(230,140,60,.15)}
 .tag{display:inline-block;background:#e3f0fc;color:#2f7fc4;border-radius:999px;padding:2px 10px;font-size:12px}
@@ -42,8 +56,11 @@ function page(title, tab, body) {
 ${body}<footer>由 1娃 同步部署于 Cloudflare</footer></div></body></html>`;
 }
 function homePage() {
-  const cards = LINKS.map(l => `<a class="card" href="${l.url}" target="_blank" rel="noopener"><span class="tag">${l.group}</span><h2>${l.name}</h2><p>${new URL(l.url).hostname}</p></a>`).join("");
+  const card = l => `<a class="card" href="${l.url}" target="_blank" rel="noopener"><span class="tag">${l.group}</span><h2>${l.name}</h2><p>${new URL(l.url).hostname}</p></a>`;
+  const commonCards = WA1_COMMON_LINKS.map(card).join("");
+  const cards = LINKS.map(card).join("");
   return page("muse一娃网址大全", "links", `
+<section class="wa1-common"><h2 class="wa1-common-title">⭐ 常用网站</h2><div class="grid">${commonCards}</div></section>
 <input style="width:100%" placeholder="搜索网址…" oninput="document.querySelectorAll('.card').forEach(c=>c.style.display=c.textContent.includes(this.value)?'':'none')">
 <div class="grid">${cards}</div>`);
 }
