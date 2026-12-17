@@ -8,6 +8,7 @@ const LINKS = [
   { name: "李淼的卖方观点巡逻", url: "https://stock-rec-calendar.app.workbuddy.host/?sharecode=AMK7UB6KY2", group: "投研" },
   { name: "fyman回购增持股息网站", url: "https://feyman-db-x7k2p9.pages.dev", group: "投研" },
   { name: "李淼出海链标的（春风/石头/极米/隆鑫/涛涛/九号/科沃斯）", url: "https://overseas-winners-board.app.workbuddy.host/?sharecode=7HNRIF3EQM&shareId=eeb08b29c41047edbfec37fbe3a776d8", group: "投研" },
+  { name: "李淼的模型数据跟踪", url: "https://industry-chain-tracker.app.workbuddy.host/?sharecode=I6FVOXMQLK#s3", group: "投研" },
   { name: "吃喝玩乐活动安排", url: "https://cumen-shanghai.app.workbuddy.host/?sharecode=KG2MK3RRSK", group: "生活" },
   { name: "muse12小伴侣", url: "https://lousisliu647-gmail.github.io/muse12-companion/", group: "工具" },
 ];
