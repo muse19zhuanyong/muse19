@@ -4,6 +4,7 @@ const LINKS = [
   { name: "财经事件日历", url: "https://market-event-map.app.workbuddy.host/?sharecode=TJHFDDC4EI", group: "投研" },
   { name: "基本面信息更新汇总", url: "https://fundamental-1104.app.workbuddy.host/?sharecode=24I7PUIYXP#d1210_0935", group: "投研" },
   { name: "游资板学看板", url: "https://youzi-board.pages.dev/", group: "投研" },
+  { name: "十位游资选股看板", url: "https://wa1-links.muse19zhuanyong.workers.dev/youzi", group: "投研" },
   { name: "李淼的卖方观点巡逻", url: "https://stock-rec-calendar.app.workbuddy.host/?sharecode=AMK7UB6KY2", group: "投研" },
   { name: "fyman回购增持股息网站", url: "https://feyman-db-x7k2p9.pages.dev", group: "投研" },
   { name: "李淼出海链标的（春风/石头/极米/隆鑫/涛涛/九号/科沃斯）", url: "https://overseas-winners-board.app.workbuddy.host/?sharecode=7HNRIF3EQM&shareId=eeb08b29c41047edbfec37fbe3a776d8", group: "投研" },
@@ -54,7 +55,7 @@ table.cal td.dim{opacity:.35}table.cal td.today{}table.cal td.sel{outline:5px so
 function page(title, tab, body) {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${CSS}</style></head><body><div class="wrap">
 <h1>☕ muse一娃网址大全</h1><p class="sub">主人专属 · 1娃整理</p>
-<nav class="tabs"><a href="/" class="${tab === "links" ? "on" : ""}">网址大全</a><a href="/calendar" class="${tab === "cal" ? "on" : ""}">📅 日历</a></nav>
+<nav class="tabs"><a href="/" class="${tab === "links" ? "on" : ""}">网址大全</a><a href="/calendar" class="${tab === "cal" ? "on" : ""}">📅 日历</a><a href="/youzi" class="${tab === "youzi" ? "on" : ""}">🔥 十位游资选股看板</a></nav>
 ${body}<footer>由 1娃 同步部署于 Cloudflare</footer></div></body></html>`;
 }
 function homePage() {
@@ -147,6 +148,171 @@ parts.push((i===0?'今天':i===1?'明天':'后天')+ds+'：'+(day.length?day.map
 speak(parts.join('。'),document.getElementById('btnSpeak3'))}
 if(PW)show();
 </script>`);
+}
+// ---- 十位游资选股看板 /youzi（公开只读，主人 2026-12-17 授权；数据源为公开桶 JSON，前端 fetch，无任何密钥）----
+function youziPage() {
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>十位游资选股看板 · muse一娃网址大全</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#FFF4E8;background-image:radial-gradient(#FFD9B3 1.5px,transparent 1.5px);background-size:22px 22px;color:#5B3A1E}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 60px}h1{font-size:32px;margin:0 0 6px}.sub{color:#B07A45;margin:0 0 16px;line-height:1.6}
+.tabs{display:flex;gap:10px;margin:0 0 20px;flex-wrap:wrap}.tabs a{font-size:18px;padding:11px 22px;border-radius:999px;background:#fff;color:#B07A45;text-decoration:none;font-weight:600;box-shadow:0 3px 10px rgba(230,140,60,.15)}
+.tabs a.on{background:#FF7A45;color:#fff}
+.panel{background:#fff;border-radius:20px;padding:20px;margin:0 0 18px;box-shadow:0 4px 14px rgba(230,140,60,.15)}
+.panel h2{margin:0 0 12px;font-size:24px;color:#E85D3F}.panel h3{margin:16px 0 8px;color:#2B8AE2}
+select{max-width:100%;padding:11px 14px;border:2px solid #FFC79A;border-radius:14px;font-size:17px;background:#fff;color:#5B3A1E;outline:none}
+select:focus{border-color:#0EA5E9}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.up{color:#E85D3F;font-weight:700}.down{color:#2B8AE2;font-weight:700}.flat{color:#B07A45;font-weight:700}
+.tag{display:inline-block;background:#E3F0FC;color:#2B8AE2;border-radius:999px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
+.tag.hot{background:#FFE3D6;color:#E85D3F}
+.scorewrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.bigscore{font-size:56px;font-weight:800;color:#E85D3F;line-height:1}
+.bar{flex:1;min-width:200px;height:18px;background:#E3F0FC;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0EA5E9,#FF7A45,#E85D3F);border-radius:999px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.stat{background:#FFF4E8;border:1px solid #FFD9B3;border-radius:16px;padding:12px}.stat b{display:block;font-size:24px;color:#E85D3F}.stat span{font-size:13px;color:#B07A45}
+.stat.blue b{color:#2B8AE2}
+.idx{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.idx div{background:#fff;border:2px solid #FFC79A;border-radius:14px;padding:8px 12px;font-size:15px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;border-collapse:collapse;min-width:860px;font-size:15px}
+th{background:#FFE3D6;color:#E85D3F;text-align:left;padding:10px 8px;white-space:nowrap}td{padding:10px 8px;border-bottom:1px dashed #FFD9B3;vertical-align:top}
+tr:hover td{background:#FFF9F2}.code{color:#B07A45;font-size:13px}.small{font-size:13px;color:#8A6A4A;line-height:1.55}
+.switchbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.switchbar button{padding:10px 16px;border:2px solid #FFC79A;border-radius:999px;background:#fff;color:#B07A45;font-size:16px;font-weight:600;cursor:pointer}
+.switchbar button.on{background:#2B8AE2;border-color:#2B8AE2;color:#fff}
+.persona{border-top:6px solid #FF7A45}.persona.alt{border-top-color:#0EA5E9}
+.persona h2{color:#5B3A1E}.oneliner{font-size:17px;line-height:1.65;color:#8A5A2B}
+details{margin:12px 0;background:#FFF9F2;border:1px solid #FFD9B3;border-radius:16px;padding:12px 16px}
+summary{cursor:pointer;font-weight:700;color:#2B8AE2;font-size:17px}
+details p,details li{line-height:1.7;font-size:15px}details h4{margin:14px 0 4px;color:#E85D3F}
+.empty{padding:22px;text-align:center;color:#2B8AE2;background:#E3F0FC;border-radius:16px;font-size:17px}
+#status{color:#E85D3F;min-height:22px}footer{text-align:center;color:#C99A68;margin-top:36px;font-size:13px;line-height:1.7}
+@media(max-width:640px){h1{font-size:26px}.bigscore{font-size:44px}.panel{padding:16px}table{min-width:760px}}
+</style></head><body><div class="wrap">
+<h1>🔥 十位游资选股看板</h1>
+<p class="sub">公开只读 · 每日 <b>11:35 盘中</b> / <b>15:30 盘后</b> 两期 · 上涨用珊瑚红、下跌用天空蓝 · 仅供研究参考，不构成投资建议</p>
+<nav class="tabs"><a href="/">网址大全</a><a href="/calendar">📅 日历</a><a href="/youzi" class="on">🔥 十位游资选股看板</a></nav>
+<div class="panel"><div class="row"><b>期次切换</b><select id="runSel" onchange="loadRun(this.value)"><option>加载中…</option></select></div>
+<p id="meta" class="small"></p><p id="status"></p></div>
+<div id="emotion"></div>
+<div id="consensus"></div>
+<h2 style="color:#E85D3F">十位游资 · 当期选股</h2>
+<div class="switchbar" id="switchbar"></div>
+<div id="personas"></div>
+<footer>数据来自公开只读 JSON（personas / index / latest），页面前端实时拉取展示<br>由 1娃 同步部署于 Cloudflare · muse一娃网址大全</footer>
+</div>
+<script>
+var BASE='https://wqynqyiwfafqylhnbgpt.supabase.co/storage/v1/object/public/youzi-dashboard/';
+var PERSONAS=[],RUN=null,VIEW='all';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function num(v,d){if(v==null||v===''||isNaN(Number(v)))return '—';return Number(v).toFixed(d==null?2:d)}
+function pct(v){if(v==null||isNaN(Number(v)))return '<span class="flat">—</span>';var n=Number(v);var cls=n>0?'up':(n<0?'down':'flat');return '<span class="'+cls+'">'+(n>0?'+':'')+n.toFixed(2)+'%</span>'}
+function tags(a,hot){return (a||[]).map(function(x){return '<span class="tag'+(hot?' hot':'')+'">'+esc(x)+'</span>'}).join('')}
+function getJSON(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(u+' HTTP '+r.status);return r.json()})}
+function stat(label,val,blue){return '<div class="stat'+(blue?' blue':'')+'"><b>'+val+'</b><span>'+label+'</span></div>'}
+function renderEmotion(){
+  var e=RUN.emotion||{},b=e.breadth||{};
+  var idx=(e.indices||[]).map(function(x){return '<div>'+esc(x.name)+' <b>'+num(x.price)+'</b> '+pct(x.change_pct)+'</div>'}).join('');
+  var hot=(e.hot_industries||[]).map(function(x){return '<span class="tag hot">'+esc(x.name)+' 涨停'+esc(x.zt_count==null?'—':x.zt_count)+(x.change_pct==null?'':' '+num(x.change_pct)+'%')+'</span>'}).join('');
+  document.getElementById('emotion').innerHTML='<div class="panel"><h2>🌡️ 市场情绪周期 · 全A温度计</h2>'
+  +'<div class="scorewrap"><div><div class="bigscore">'+esc(e.emotion_score==null?'—':e.emotion_score)+'</div><div class="small">情绪分 / 100</div></div>'
+  +'<div class="bar"><i style="width:'+Math.max(0,Math.min(100,Number(e.emotion_score)||0))+'%"></i></div>'
+  +'<div><div style="font-size:24px;font-weight:800;color:#2B8AE2">'+esc(e.cycle_phase||'—')+'</div><div class="small">周期阶段</div></div></div>'
+  +'<p><b>建议仓位：</b>'+esc(e.position_advice||'—')+'</p><p class="small"><b>战术提示：</b>'+esc(e.tactical_note||'—')+'</p>'
+  +'<div class="idx">'+idx+'</div>'
+  +'<div class="stats">'
+  +stat('涨停总数',esc(e.zt_total==null?'—':e.zt_total))+stat('主板涨停',esc(e.zt_main==null?'—':e.zt_main))+stat('20cm涨停',esc(e.zt_20cm==null?'—':e.zt_20cm))
+  +stat('炸板数',esc(e.broken_count==null?'—':e.broken_count),1)+stat('炸板率',e.broken_rate_pct==null?'—':num(e.broken_rate_pct,1)+'%',1)
+  +stat('涨停/炸板比',e.zt_broken_ratio==null?'—':num(e.zt_broken_ratio),1)+stat('跌停总数',esc(e.dt_total==null?'—':e.dt_total),1)
+  +stat('连板高度',esc(e.max_boards==null?'—':e.max_boards)+' 板')+stat('2板以上',esc(e.board_2plus==null?'—':e.board_2plus))+stat('3板以上',esc(e.board_3plus==null?'—':e.board_3plus))
+  +stat('昨涨停今均涨',e.yesterday_zt_avg_pct==null?'—':num(e.yesterday_zt_avg_pct)+'%')
+  +stat('上涨家数',esc(b.rise_count==null?'—':b.rise_count))+stat('下跌家数',esc(b.fall_count==null?'—':b.fall_count),1)
+  +stat('涨跌比',b.rise_fall_ratio==null?'—':num(b.rise_fall_ratio),1)+stat('全A成交额',b.total_amount_yi==null?'—':num(b.total_amount_yi,0)+' 亿')
+  +'</div><h3>主线行业</h3><div>'+(hot||'<span class="small">暂无</span>')+'</div></div>';
+}
+function renderConsensus(){
+  var rows=(RUN.consensus||[]).filter(function(x){return Number(x.hit_count)>=2});
+  var body=rows.length?rows.map(function(x){
+    return '<tr><td><b>'+esc(x.name)+'</b><br><span class="code">'+esc(x.code)+' · '+esc(x.board_type||'')+'</span></td>'
+    +'<td>'+esc(x.industry||'—')+'</td><td>'+num(x.price)+'<br>'+pct(x.change_pct)+'</td>'
+    +'<td>'+num(x.amount_yi,1)+' 亿<br><span class="small">流通 '+num(x.float_mv_yi,0)+' 亿</span></td>'
+    +'<td>'+(x.main_net_yi==null?'—':num(x.main_net_yi)+' 亿')+'</td>'
+    +'<td>'+esc(x.continuous_boards==null?0:x.continuous_boards)+' 板</td>'
+    +'<td><b class="up">'+esc(x.hit_count)+' 位共振</b><br>'+tags(x.youzi_names,1)+'</td>'
+    +'<td>'+esc(x.pa_label||'—')+'<br><span class="small">均分 '+num(x.avg_score,1)+'</span></td></tr>';
+  }).join(''):'<tr><td colspan="8">本期暂无 ≥2 位游资共同选中的标的。</td></tr>';
+  document.getElementById('consensus').innerHTML='<div class="panel"><h2>🤝 多游资共振榜（≥2 位共同选中）</h2><div class="tablewrap"><table>'
+  +'<thead><tr><th>标的</th><th>行业</th><th>现价/涨幅</th><th>成交/流通市值</th><th>主力净流入</th><th>连板</th><th>共振游资</th><th>价格行为结构</th></tr></thead><tbody>'
+  +body+'</tbody></table></div></div>';
+}
+function methodHTML(p){
+  if(!p)return '<p class="small">画像数据加载中…</p>';
+  var q=(p.book_quotes||[]).map(function(x){return '<li>「'+esc(x.quote)+'」<span class="small">—— '+esc(x.source||'')+'</span></li>'}).join('');
+  return '<h4>交易与投资方法形象</h4><p>'+esc(p.trading_image||'')+'</p>'
+  +'<h4>投资逻辑</h4><p>'+esc(p.investment_logic||'')+'</p>'
+  +'<h4>盘中买点（11:35）</h4><p>'+esc(p.entry_rules_intraday||'')+'</p>'
+  +'<h4>盘后买点（15:30）</h4><p>'+esc(p.entry_rules_close||'')+'</p>'
+  +'<h4>卖出与止损</h4><p>'+esc(p.exit_and_stop_rules||'')+'</p>'
+  +'<h4>仓位规则</h4><p>'+esc(p.position_rules||'')+'</p>'
+  +'<h4>最佳阶段</h4><p>'+tags(p.best_phases,1)+'</p><h4>回避阶段</h4><p>'+tags(p.avoid_phases)+'</p>'
+  +'<h4>铁律禁忌</h4><p>'+tags(p.taboos,1)+'</p>'
+  +(q?'<h4>心法摘录</h4><ul>'+q+'</ul>':'')
+  +'<h4>量化摘要</h4><p>'+esc(p.quant_summary||'')+'</p>';
+}
+function picksHTML(picks){
+  if(!picks||!picks.length)return '<div class="empty">🧊 本期空仓观望 — 该游资方法下暂无符合条件的标的，不硬凑。</div>';
+  var rows=picks.map(function(x){
+    return '<tr><td><b>'+esc(x.name)+'</b><br><span class="code">'+esc(x.code)+' · '+esc(x.board_type||'')+' · '+esc(x.industry||'')+'</span></td>'
+    +'<td>'+num(x.price)+'<br>'+pct(x.change_pct)+'</td>'
+    +'<td>'+num(x.amount_yi,1)+' 亿<br><span class="small">流通 '+num(x.float_mv_yi,0)+' 亿 · 换手 '+num(x.turnover_rate,1)+'%</span></td>'
+    +'<td>'+(x.main_net_yi==null?'—':num(x.main_net_yi)+' 亿')+'</td>'
+    +'<td>'+esc(x.continuous_boards==null?0:x.continuous_boards)+' 板<br><span class="small">'+esc(x.first_board_time||'')+'</span></td>'
+    +'<td><b class="up">'+num(x.score,1)+'</b><br><span class="small">'+esc(x.pa_label||'')+'</span></td>'
+    +'<td>'+tags(x.signals)+'<div class="small"><b>提示：</b>'+esc(x.action_tip||'')+'<br><b>风险线：</b>'+esc(x.risk_line||'')+'</div></td></tr>';
+  }).join('');
+  return '<div class="tablewrap"><table><thead><tr><th>标的</th><th>现价/涨幅</th><th>成交/流通/换手</th><th>主力净流入</th><th>连板/首板时间</th><th>评分/价格行为</th><th>信号与提示</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function renderPersonas(){
+  var byId={};PERSONAS.forEach(function(p){byId[p.id]=p});
+  var list=(RUN.personas_picks||[]).slice().sort(function(a,b){return (a.order||0)-(b.order||0)});
+  var bar='<button class="'+(VIEW==='all'?'on':'')+'" onclick="setView(\\'all\\')">全部展开（10位）</button>'
+    +list.map(function(x){return '<button class="'+(VIEW===x.persona_id?'on':'')+'" onclick="setView(\\''+esc(x.persona_id)+'\\')">'+esc(x.order)+'. '+esc(String(x.name||'').split('·')[0])+'</button>'}).join('');
+  document.getElementById('switchbar').innerHTML=bar;
+  var show=VIEW==='all'?list:list.filter(function(x){return x.persona_id===VIEW});
+  document.getElementById('personas').innerHTML=show.map(function(x,i){
+    var p=byId[x.persona_id]||{};
+    return '<div class="panel persona'+(i%2?' alt':'')+'"><h2>'+esc(x.order)+'. '+esc(x.name)+' <span class="tag hot">'+esc(x.status||'')+'</span> <span class="tag">入选 '+((x.picks||[]).length)+' 只</span></h2>'
+    +'<div>'+tags([x.style_tag].concat(x.archetypes||[]))+'</div>'
+    +'<p class="oneliner">'+esc(x.one_liner||p.one_liner||'')+'</p>'
+    +'<details><summary>展开完整交易与投资方法形象（心法 / 买点 / 卖出止损 / 仓位铁律）</summary>'+methodHTML(p)+'</details>'
+    +picksHTML(x.picks)+'</div>';
+  }).join('')||'<div class="panel"><div class="empty">本期暂无游资选股数据。</div></div>';
+}
+function setView(v){VIEW=v;renderPersonas()}
+function renderRun(){
+  document.getElementById('meta').textContent='本期：'+(RUN.date||'')+' '+(RUN.time||'')+' · '+(RUN.mode_label||RUN.mode||'')+' · 生成于 '+(RUN.generated_at||'')
+    +' · 选股池：'+(RUN.universe_rule||'')+'（活跃 '+(RUN.active_universe_count==null?'—':RUN.active_universe_count)+' 只，扫描候选 '+(RUN.candidates_scanned==null?'—':RUN.candidates_scanned)+' 只）';
+  renderEmotion();renderConsensus();renderPersonas();
+}
+function loadRun(file){
+  if(!file)return;
+  document.getElementById('status').textContent='正在拉取本期选股数据…';
+  getJSON(BASE+file).then(function(d){RUN=d;document.getElementById('status').textContent='';renderRun()})
+  .catch(function(e){document.getElementById('status').textContent='本期数据拉取失败：'+e.message});
+}
+Promise.all([getJSON(BASE+'personas.json'),getJSON(BASE+'index.json')]).then(function(r){
+  PERSONAS=(r[0]||[]).slice().sort(function(a,b){return (a.order||0)-(b.order||0)});
+  var idx=r[1]||[];
+  var sel=document.getElementById('runSel');
+  if(idx.length){
+    sel.innerHTML=idx.map(function(x){return '<option value="'+esc(x.file)+'">'+esc(x.date)+' '+esc(x.time||'')+' · '+esc(x.mode_label||x.mode||'')+' · 情绪'+esc(x.emotion_score==null?'—':x.emotion_score)+' · '+esc(x.cycle_phase||'')+' · 涨停'+esc(x.zt_total==null?'—':x.zt_total)+'</option>'}).join('');
+    loadRun(idx[0].file);
+  }else{
+    sel.innerHTML='<option value="latest.json">最新期次</option>';loadRun('latest.json');
+  }
+}).catch(function(e){
+  document.getElementById('status').textContent='数据源拉取失败：'+e.message+'，尝试直接加载最新期次…';
+  getJSON(BASE+'personas.json').then(function(p){PERSONAS=p||[]}).catch(function(){});
+  loadRun('latest.json');
+});
+</script></body></html>`;
 }
 // ---- API ----
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json;charset=utf-8" } });
@@ -249,6 +415,7 @@ export default {
     const url = new URL(req.url);
     try {
       if (url.pathname.startsWith("/api/")) return await handleApi(req, env, url);
+      if (url.pathname === "/youzi" || url.pathname === "/youzi/") return new Response(youziPage(), { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store" } });
       if (url.pathname === "/calendar") return new Response(calendarPage(), { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store" } });
       return new Response(homePage(), { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store" } });
     } catch (e) {
