@@ -185,11 +185,31 @@ summary{cursor:pointer;font-weight:700;color:#2B8AE2;font-size:17px}
 details p,details li{line-height:1.7;font-size:15px}details h4{margin:14px 0 4px;color:#E85D3F}
 .empty{padding:22px;text-align:center;color:#2B8AE2;background:#E3F0FC;border-radius:16px;font-size:17px}
 #status{color:#E85D3F;min-height:22px}footer{text-align:center;color:#C99A68;margin-top:36px;font-size:13px;line-height:1.7}
+.audiocard{background:linear-gradient(135deg,#FFF1E3,#EAF5FE);border:2px solid #FFC79A;border-radius:20px;padding:18px 20px;margin:0 0 18px;box-shadow:0 4px 14px rgba(230,140,60,.15)}
+.audiocard.emptyaudio{padding:13px 20px;color:#B07A45;font-size:15px;text-align:center;background:#FFF9F2}
+.audiohead{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+.audiohead h2{margin:0;font-size:24px;color:#E85D3F}
+.voicebadge{display:inline-block;background:#2B8AE2;color:#fff;border-radius:999px;padding:5px 14px;font-size:15px;font-weight:700}
+.audiometa{color:#8A5A2B;font-size:15px;line-height:1.6;margin:0 0 12px}
+.playerrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.playbtn{flex:0 0 auto;width:58px;height:58px;border:none;border-radius:50%;background:#FF7A45;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 4px 12px rgba(232,93,63,.35)}
+.playbtn:hover{background:#E85D3F}
+.progresswrap{flex:1;min-width:180px}
+.progresswrap input[type=range]{width:100%;accent-color:#FF7A45;height:28px;cursor:pointer}
+.timelabel{font-size:14px;color:#2B8AE2;font-weight:700;white-space:nowrap}
+.speedbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.speedbtn{padding:7px 12px;border:2px solid #FFC79A;border-radius:999px;background:#fff;color:#B07A45;font-size:14px;font-weight:700;cursor:pointer}
+.speedbtn.on{background:#2B8AE2;border-color:#2B8AE2;color:#fff}
+.dlbtn{display:inline-block;padding:8px 14px;border:2px solid #2B8AE2;border-radius:999px;background:#fff;color:#2B8AE2;font-size:14px;font-weight:700;text-decoration:none}
+.dlbtn:hover{background:#E3F0FC}
+.audioscript{white-space:pre-wrap;line-height:1.8;font-size:15px;color:#5B3A1E}
+.audioerr{color:#E85D3F;font-size:14px;min-height:20px;margin:6px 0 0}
 @media(max-width:640px){h1{font-size:26px}.bigscore{font-size:44px}.panel{padding:16px}table{min-width:760px}}
 </style></head><body><div class="wrap">
 <h1>🔥 十位游资选股看板</h1>
 <p class="sub">公开只读 · 每日 <b>11:35 盘中</b> / <b>15:30 盘后</b> 两期 · 上涨用珊瑚红、下跌用天空蓝 · 仅供研究参考，不构成投资建议</p>
 <nav class="tabs"><a href="/">网址大全</a><a href="/calendar">📅 日历</a><a href="/youzi" class="on">🔥 十位游资选股看板</a></nav>
+<div id="audioCard"><div class="audiocard emptyaudio">🎙️ 战报语音播报加载中…</div></div>
 <div class="panel"><div class="row"><b>期次切换</b><select id="runSel" onchange="loadRun(this.value)"><option>加载中…</option></select></div>
 <p id="meta" class="small"></p><p id="status"></p></div>
 <div id="emotion"></div>
@@ -197,7 +217,7 @@ details p,details li{line-height:1.7;font-size:15px}details h4{margin:14px 0 4px
 <h2 style="color:#E85D3F">十位游资 · 当期选股</h2>
 <div class="switchbar" id="switchbar"></div>
 <div id="personas"></div>
-<footer>数据来自公开只读 JSON（personas / index / latest），页面前端实时拉取展示<br>由 1娃 同步部署于 Cloudflare · muse一娃网址大全</footer>
+<footer>数据来自公开只读 JSON（personas / index / latest，含战报语音播报 MP3），页面前端实时拉取展示<br>由 1娃 同步部署于 Cloudflare · muse一娃网址大全</footer>
 </div>
 <script>
 var BASE='https://wqynqyiwfafqylhnbgpt.supabase.co/storage/v1/object/public/youzi-dashboard/';
@@ -208,6 +228,74 @@ function pct(v){if(v==null||isNaN(Number(v)))return '<span class="flat">—</spa
 function tags(a,hot){return (a||[]).map(function(x){return '<span class="tag'+(hot?' hot':'')+'">'+esc(x)+'</span>'}).join('')}
 function getJSON(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(u+' HTTP '+r.status);return r.json()})}
 function stat(label,val,blue){return '<div class="stat'+(blue?' blue':'')+'"><b>'+val+'</b><span>'+label+'</span></div>'}
+
+var RATE=1;
+function fmtTime(sec){sec=Math.max(0,Math.round(Number(sec)||0));var m=Math.floor(sec/60),ss=sec%60;return m+':'+(ss<10?'0':'')+ss}
+function weekdayOf(a){if(a&&a.weekday)return a.weekday;if(!RUN||!RUN.date)return '';var d=new Date(RUN.date+'T00:00:00+08:00');return ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()]||''}
+function voiceBadge(a){
+  if(a.voice_key==='news_male')return '🎙️ 新闻联播男声（潘涛）';
+  if(a.voice_key==='news_female')return '🎙️ 新闻联播女声（央视播音）';
+  if(a.voice_label)return '🎙️ '+a.voice_label;
+  var wd=weekdayOf(a);
+  if(wd==='周一'||wd==='周二'||wd==='周三')return '🎙️ 新闻联播男声（潘涛）';
+  return '🎙️ 新闻联播女声（央视播音）';
+}
+function renderAudio(){
+  var box=document.getElementById('audioCard');if(!box)return;
+  var a=(RUN&&RUN.audio)||null;
+  if(!a||!a.url||String(a.url).indexOf('https://')!==0){
+    box.innerHTML='<div class="audiocard emptyaudio">🎧 该期暂无语音播报</div>';return;
+  }
+  var meta=[RUN.date||'',weekdayOf(a),RUN.mode_label||RUN.mode||''].filter(Boolean).join(' · ');
+  var extra=[];
+  if(a.unique_stocks!=null)extra.push('去重覆盖 '+a.unique_stocks+' 只标的');
+  if(a.duration_est_sec)extra.push('预计时长约 '+fmtTime(a.duration_est_sec));
+  if(a.chars)extra.push('播报稿 '+a.chars+' 字');
+  var speeds=[1,1.25,1.5,2].map(function(r){return '<button type="button" class="speedbtn'+(RATE===r?' on':'')+'" data-rate="'+r+'">'+r+'x</button>'}).join('');
+  box.innerHTML='<div class="audiocard"><div class="audiohead"><h2>🎙️ 战报语音播报</h2><span class="voicebadge">'+esc(voiceBadge(a))+'</span></div>'
+  +'<p class="audiometa">'+esc(meta)+(extra.length?' · '+esc(extra.join(' · ')):'')+'</p>'
+  +'<audio id="yzAudio" preload="metadata" src="'+esc(a.url)+'"></audio>'
+  +'<div class="playerrow"><button type="button" class="playbtn" id="yzPlay" aria-label="播放或暂停战报语音">▶</button>'
+  +'<div class="progresswrap"><input type="range" id="yzSeek" min="0" max="1000" value="0" aria-label="播放进度"></div>'
+  +'<span class="timelabel"><span id="yzCur">0:00</span> / <span id="yzDur">'+(a.duration_est_sec?fmtTime(a.duration_est_sec):'--:--')+'</span></span>'
+  +'<span class="speedbar">'+speeds+'</span>'
+  +'<a class="dlbtn" href="'+esc(a.url)+'" download>⬇ 下载 MP3</a></div>'
+  +'<p class="audioerr" id="yzErr"></p>'
+  +(a.script?'<details><summary>查看完整播报稿</summary><div class="audioscript">'+esc(a.script)+'</div></details>':'')
+  +'</div>';
+  var audio=document.getElementById('yzAudio'),playBtn=document.getElementById('yzPlay'),
+      seek=document.getElementById('yzSeek'),cur=document.getElementById('yzCur'),
+      dur=document.getElementById('yzDur'),err=document.getElementById('yzErr'),seeking=false;
+  audio.playbackRate=RATE;
+  function syncPlay(){playBtn.textContent=audio.paused?'▶':'⏸';playBtn.setAttribute('aria-label',audio.paused?'播放战报语音':'暂停战报语音')}
+  playBtn.addEventListener('click',function(){
+    if(audio.paused){var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){err.textContent='播放失败，请检查网络后重试，或点「下载 MP3」收听。'})}
+    else audio.pause();
+  });
+  audio.addEventListener('play',syncPlay);audio.addEventListener('pause',syncPlay);
+  audio.addEventListener('loadedmetadata',function(){if(isFinite(audio.duration)&&audio.duration>0)dur.textContent=fmtTime(audio.duration)});
+  audio.addEventListener('timeupdate',function(){
+    cur.textContent=fmtTime(audio.currentTime);
+    if(!seeking&&isFinite(audio.duration)&&audio.duration>0)seek.value=Math.round(audio.currentTime/audio.duration*1000);
+  });
+  audio.addEventListener('ended',function(){seek.value=1000;syncPlay()});
+  audio.addEventListener('error',function(){err.textContent='音频加载失败，请检查网络后刷新，或点「下载 MP3」收听。';syncPlay()});
+  seek.addEventListener('input',function(){
+    seeking=true;
+    if(isFinite(audio.duration)&&audio.duration>0)cur.textContent=fmtTime(seek.value/1000*audio.duration);
+  });
+  seek.addEventListener('change',function(){
+    if(isFinite(audio.duration)&&audio.duration>0)audio.currentTime=seek.value/1000*audio.duration;
+    seeking=false;
+  });
+  Array.prototype.forEach.call(box.querySelectorAll('.speedbtn'),function(btn){
+    btn.addEventListener('click',function(){
+      RATE=Number(btn.getAttribute('data-rate'))||1;audio.playbackRate=RATE;
+      Array.prototype.forEach.call(box.querySelectorAll('.speedbtn'),function(b){b.classList.toggle('on',Number(b.getAttribute('data-rate'))===RATE)});
+    });
+  });
+  syncPlay();
+}
 function renderEmotion(){
   var e=RUN.emotion||{},b=e.breadth||{};
   var idx=(e.indices||[]).map(function(x){return '<div>'+esc(x.name)+' <b>'+num(x.price)+'</b> '+pct(x.change_pct)+'</div>'}).join('');
@@ -290,7 +378,7 @@ function setView(v){VIEW=v;renderPersonas()}
 function renderRun(){
   document.getElementById('meta').textContent='本期：'+(RUN.date||'')+' '+(RUN.time||'')+' · '+(RUN.mode_label||RUN.mode||'')+' · 生成于 '+(RUN.generated_at||'')
     +' · 选股池：'+(RUN.universe_rule||'')+'（活跃 '+(RUN.active_universe_count==null?'—':RUN.active_universe_count)+' 只，扫描候选 '+(RUN.candidates_scanned==null?'—':RUN.candidates_scanned)+' 只）';
-  renderEmotion();renderConsensus();renderPersonas();
+  renderAudio();renderEmotion();renderConsensus();renderPersonas();
 }
 function loadRun(file){
   if(!file)return;
@@ -303,7 +391,7 @@ Promise.all([getJSON(BASE+'personas.json'),getJSON(BASE+'index.json')]).then(fun
   var idx=r[1]||[];
   var sel=document.getElementById('runSel');
   if(idx.length){
-    sel.innerHTML=idx.map(function(x){return '<option value="'+esc(x.file)+'">'+esc(x.date)+' '+esc(x.time||'')+' · '+esc(x.mode_label||x.mode||'')+' · 情绪'+esc(x.emotion_score==null?'—':x.emotion_score)+' · '+esc(x.cycle_phase||'')+' · 涨停'+esc(x.zt_total==null?'—':x.zt_total)+'</option>'}).join('');
+    sel.innerHTML=idx.map(function(x){return '<option value="'+esc(x.file)+'">'+esc(x.date)+' '+esc(x.time||'')+' · '+esc(x.mode_label||x.mode||'')+' · 情绪'+esc(x.emotion_score==null?'—':x.emotion_score)+' · '+esc(x.cycle_phase||'')+' · 涨停'+esc(x.zt_total==null?'—':x.zt_total)+(x.audio_url?' 🎧':'')+'</option>'}).join('');
     loadRun(idx[0].file);
   }else{
     sel.innerHTML='<option value="latest.json">最新期次</option>';loadRun('latest.json');
