@@ -56,7 +56,7 @@ table.cal td.dim{opacity:.35}table.cal td.today{}table.cal td.sel{outline:5px so
 function page(title, tab, body) {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${CSS}</style></head><body><div class="wrap">
 <h1>☕ muse一娃网址大全</h1><p class="sub">主人专属 · 1娃整理</p>
-<nav class="tabs"><a href="/" class="${tab === "links" ? "on" : ""}">网址大全</a><a href="/calendar" class="${tab === "cal" ? "on" : ""}">📅 日历</a><a href="/youzi" class="${tab === "youzi" ? "on" : ""}">🔥 十位游资选股看板</a></nav>
+<nav class="tabs"><a href="/" class="${tab === "links" ? "on" : ""}">网址大全</a><a href="/calendar" class="${tab === "cal" ? "on" : ""}">📅 日历</a><a href="/youzi" class="${tab === "youzi" ? "on" : ""}">🔥 十位游资选股看板</a><a href="/yuandian" class="${tab === "yuandian" ? "on" : ""}">📊 源点周报</a></nav>
 ${body}<footer>由 1娃 同步部署于 Cloudflare</footer></div></body></html>`;
 }
 function homePage() {
@@ -208,7 +208,7 @@ details p,details li{line-height:1.7;font-size:15px}details h4{margin:14px 0 4px
 </style></head><body><div class="wrap">
 <h1>🔥 十位游资选股看板</h1>
 <p class="sub">公开只读 · 每日 <b>11:35 盘中</b> / <b>15:30 盘后</b> 两期 · 上涨用珊瑚红、下跌用天空蓝 · 仅供研究参考，不构成投资建议</p>
-<nav class="tabs"><a href="/">网址大全</a><a href="/calendar">📅 日历</a><a href="/youzi" class="on">🔥 十位游资选股看板</a></nav>
+<nav class="tabs"><a href="/">网址大全</a><a href="/calendar">📅 日历</a><a href="/youzi" class="on">🔥 十位游资选股看板</a><a href="/yuandian">📊 源点周报</a></nav>
 <div id="audioCard"><div class="audiocard emptyaudio">🎙️ 战报语音播报加载中…</div></div>
 <div class="panel"><div class="row"><b>期次切换</b><select id="runSel" onchange="loadRun(this.value)"><option>加载中…</option></select></div>
 <p id="meta" class="small"></p><p id="status"></p></div>
@@ -403,6 +403,44 @@ Promise.all([getJSON(BASE+'personas.json'),getJSON(BASE+'index.json')]).then(fun
 });
 </script></body></html>`;
 }
+
+// ---- 永安源点周报 /yuandian（1娃 2026-12-20；复用日历密码门禁，数据存 1wa_yuandian_report，按 batch_date 留档）----
+function yuandianPage() {
+  return page("源点周报 · muse一娃网址大全", "yuandian", `
+<div id="lock" class="panel"><h2>🔒 输入密码</h2><p>源点周报与日历共用同一密码，正确后才能查看。</p>
+<div class="row"><input id="pw" type="password" placeholder="密码" style="flex:1"><button onclick="unlock()">进入</button></div><p id="msg"></p></div>
+<div id="app" style="display:none">
+<div class="row" style="margin-bottom:12px"><label style="font-size:18px;font-weight:700">期次 batch_date：</label><select id="batch" onchange="loadReport(this.value)"></select>
+<button class="ghost" onclick="logout()">退出登录</button><span id="msg2"></span></div>
+<iframe id="report" title="源点周报" style="width:100%;border:none;border-radius:18px;background:#fff4e8;min-height:70vh"></iframe>
+</div>
+<script>
+let PW=localStorage.getItem('wa1cal_pw')||'';
+function api(path){return fetch(path,{headers:{'x-wa1-password':PW}})}
+async function unlock(){PW=document.getElementById('pw').value;const r=await api('/api/yuandian/list');
+if(r.status===401){document.getElementById('msg').textContent='密码不对，再试一次';return}
+localStorage.setItem('wa1cal_pw',PW);show(await r.json())}
+function logout(){localStorage.removeItem('wa1cal_pw');location.reload()}
+async function show(data){
+  if(!data){const r=await api('/api/yuandian/list');if(r.status===401){localStorage.removeItem('wa1cal_pw');return}data=await r.json()}
+  document.getElementById('lock').style.display='none';document.getElementById('app').style.display='';
+  const sel=document.getElementById('batch');sel.innerHTML='';
+  (data.reports||[]).forEach(function(x){const o=document.createElement('option');o.value=x.batch_date;o.textContent=x.batch_date+' · '+x.title;sel.appendChild(o)});
+  const want=new URLSearchParams(location.search).get('batch_date');
+  const target=(data.reports||[]).some(function(x){return x.batch_date===want})?want:((data.reports||[])[0]||{}).batch_date;
+  if(target){sel.value=target;loadReport(target)}else{document.getElementById('msg2').textContent='暂无期次'}
+}
+async function loadReport(d){
+  const r=await api('/api/yuandian?batch_date='+encodeURIComponent(d));
+  if(!r.ok){document.getElementById('msg2').textContent='加载失败（'+r.status+'）';return}
+  const data=await r.json();const f=document.getElementById('report');
+  f.onload=function(){try{f.style.height=(f.contentWindow.document.body.scrollHeight+40)+'px'}catch(e){}};
+  f.srcdoc=data.html_content||'';
+  history.replaceState(null,'','/yuandian?batch_date='+encodeURIComponent(d));
+}
+if(PW)show();
+</script>`);
+}
 // ---- API ----
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json;charset=utf-8" } });
 const esc = s => String(s).replace(/'/g, "''");
@@ -453,6 +491,17 @@ async function handleApi(req, env, url) {
     return json({ due });
   }
   if (!authed(req, env)) return json({ error: "unauthorized" }, 401);
+  if (p === "/api/yuandian/list" && req.method === "GET") {
+    const reports = await sql(env, `select batch_date::text as batch_date, title, summary_md from public."1wa_yuandian_report" order by batch_date desc`);
+    return json({ reports });
+  }
+  if (p === "/api/yuandian" && req.method === "GET") {
+    const d = url.searchParams.get("batch_date");
+    if (!isDate(d)) return json({ error: "bad batch_date" }, 400);
+    const rows = await sql(env, `select batch_date::text as batch_date, title, summary_md, html_content from public."1wa_yuandian_report" where batch_date='${d}'`);
+    if (!rows.length) return json({ error: "not found" }, 404);
+    return json(rows[0]);
+  }
   if (p === "/api/tts" && req.method === "POST") {
     const b = await req.json().catch(() => null);
     const text = b && typeof b.text === "string" ? b.text.trim().slice(0, 1000) : "";
@@ -506,6 +555,7 @@ export default {
       if (url.pathname.startsWith("/api/")) return await handleApi(req, env, url);
       if (url.pathname === "/youzi" || url.pathname === "/youzi/") return new Response(youziPage(), { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store" } });
       if (url.pathname === "/calendar") return new Response(calendarPage(), { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store" } });
+      if (url.pathname === "/yuandian" || url.pathname === "/yuandian/") return new Response(yuandianPage(), { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store" } });
       return new Response(homePage(), { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store" } });
     } catch (e) {
       return json({ error: String(e).slice(0, 300) }, 500);
