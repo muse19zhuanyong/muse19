@@ -3,7 +3,7 @@ const LINKS = [
   { name: "板块龙头梳理", url: "https://wbapp-jkx1bvihyzcw3y9uscqjtj.app.workbuddy.host/?sharecode=SOO4S7HTOI", group: "投研" },
   { name: "财经事件日历", url: "https://market-event-map.app.workbuddy.host/?sharecode=TJHFDDC4EI", group: "投研" },
   { name: "基本面信息更新汇总", url: "https://fundamental-1104.app.workbuddy.host/?sharecode=24I7PUIYXP#d1210_0935", group: "投研" },
-  { name: "游资板学看板", url: "https://youzi-board.pages.dev/", group: "投研" },
+  { name: "小蜗游资板学跟踪", url: "https://youzi-board.pages.dev/", group: "投研" },
   { name: "十位游资选股看板", url: "https://wa1-links.muse19zhuanyong.workers.dev/youzi", group: "投研" },
   { name: "李淼的卖方观点巡逻", url: "https://stock-rec-calendar.app.workbuddy.host/?sharecode=AMK7UB6KY2", group: "投研" },
   { name: "fyman回购增持股息网站", url: "https://feyman-db-x7k2p9.pages.dev", group: "投研" },
@@ -21,7 +21,7 @@ const WA1_COMMON_LINKS = [
   { name: "健康小闹钟", url: "https://xiaonaozhong-eok.pages.dev/", group: "常用网站" },
   { name: "东财策略跟踪", url: "https://jinke.app.workbuddy.host/?sharecode=BS2PY5RXH6", group: "常用网站" },
   { name: "antigravity远程控制网站", url: "https://antigravity.google.com", group: "常用网站" },
-  { name: "游资板学涨停看板", url: "https://youzi-board.pages.dev/", group: "常用网站" },
+  { name: "小蜗游资板学跟踪", url: "https://youzi-board.pages.dev/", group: "常用网站" },
   { name: "新浪黄金期货", url: "https://finance.sina.com.cn/futures/quotes/GC2612.shtml", group: "常用网站" },
   { name: "新浪白银期货", url: "https://finance.sina.com.cn/futures/quotes/SI.shtml", group: "常用网站" },
 ];
