@@ -11,6 +11,7 @@ const LINKS = [
   { name: "李淼的模型数据跟踪", url: "https://industry-chain-tracker.app.workbuddy.host/?sharecode=I6FVOXMQLK#s3", group: "投研" },
   { name: "cue01和9wa的机器人网站", url: "https://audiobook-listener.giant-coffee.workers.dev/robots", group: "投研" },
   { name: "吃喝玩乐活动安排", url: "https://cumen-shanghai.app.workbuddy.host/?sharecode=KG2MK3RRSK", group: "生活" },
+  { name: "cue01听书空间", url: "https://audiobook-listener.giant-coffee.workers.dev/", group: "生活" },
   { name: "muse12小伴侣", url: "https://lousisliu647-gmail.github.io/muse12-companion/", group: "工具" },
 ];
 // wa1 常用网站置顶框（主人 2026-12-14 派单；黄金、白银放最后）
