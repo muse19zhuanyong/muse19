@@ -12,12 +12,13 @@ const LINKS = [
   { name: "cue01和9wa的机器人网站", url: "https://audiobook-listener.giant-coffee.workers.dev/robots", group: "投研" },
   { name: "吃喝玩乐活动安排", url: "https://cumen-shanghai.app.workbuddy.host/?sharecode=KG2MK3RRSK", group: "生活" },
   { name: "cue01听书空间", url: "https://audiobook-listener.giant-coffee.workers.dev/", group: "生活" },
+  { name: "muse新窗听书", url: "https://museoutlook-sleep-window.pages.dev", group: "生活", keywords: "muse新窗听书 费曼书籍听书系列 muse6专区 muse6与费曼共用专区" },
   { name: "muse12小伴侣", url: "https://lousisliu647-gmail.github.io/muse12-companion/", group: "工具" },
 ];
 // wa1 常用网站置顶框（主人 2026-12-14 派单；黄金、白银放最后）
 const WA1_COMMON_LINKS = [
   { name: "muse文档汇总", url: "https://muse19-reports.pages.dev/", group: "常用网站" },
-  { name: "qqmuse 在线朗读工作台", url: "https://qqmuse-reader.pages.dev/", group: "常用网站" },
+  { name: "qqmuse 在线朗读工作台", url: "https://qqmuse-reader.pages.dev/", group: "常用网站", keywords: "muse小窗听书" },
   { name: "muse6 的盘前计划", url: "https://muse6-premarket-plan.pages.dev/", group: "常用网站" },
   { name: "新浪原油期货", url: "https://finance.sina.com.cn/futures/quotes/CL.shtml", group: "常用网站" },
   { name: "健康小闹钟", url: "https://xiaonaozhong-eok.pages.dev/", group: "常用网站" },
@@ -62,12 +63,12 @@ function page(title, tab, body) {
 ${body}<footer>由 1娃 同步部署于 Cloudflare</footer></div></body></html>`;
 }
 function homePage() {
-  const card = l => `<a class="card" href="${l.url}" target="_blank" rel="noopener"><span class="tag">${l.group}</span><h2>${l.name}</h2><p>${new URL(l.url).hostname}</p></a>`;
+  const card = l => `<a class="card" href="${l.url}" target="_blank" rel="noopener" data-search="${l.keywords || ""}"><span class="tag">${l.group}</span><h2>${l.name}</h2><p>${new URL(l.url).hostname}</p></a>`;
   const commonCards = WA1_COMMON_LINKS.map(card).join("");
   const cards = LINKS.map(card).join("");
   return page("muse一娃网址大全", "links", `
 <section class="wa1-common"><h2 class="wa1-common-title">⭐ 常用网站</h2><div class="grid">${commonCards}</div></section>
-<input style="width:100%" placeholder="搜索网址…" oninput="document.querySelectorAll('.card').forEach(c=>c.style.display=c.textContent.includes(this.value)?'':'none')">
+<input style="width:100%" placeholder="搜索网址…" oninput="document.querySelectorAll('.card').forEach(c=>c.style.display=(c.textContent+(c.dataset.search||'')).includes(this.value)?'':'none')">
 <div class="grid">${cards}</div>`);
 }
 function calendarPage() {
